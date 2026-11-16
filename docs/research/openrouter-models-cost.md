@@ -5,7 +5,7 @@ Resolves [#5](https://github.com/cgi-joe/linxicon_agent/issues/5). Researched 20
 ## Answer
 
 - **Use `anthropic/claude-haiku-5.5` as the Candidate generator, with reasoning off.** It costs $0.10 per million input tokens and $0.50 per million output tokens, and it supports structured outputs.
-- **Expected spend is about $12, or about $23 with a 2× safety margin.** That fits the ~$25 target. The estimate covers 10 agent Players × 19 Daily Games, plus 300 Demo Games played by each of generators (c) and (J).
+- **Expected spend is about $12, or about $23 with a 2× safety margin.** That fits the ~$25 target if games average about 20 turns. If every game runs to #2's 48-Placement cap, the total is about $27 (see the sensitivity table). The estimate covers 10 agent Players × 19 Daily Games, plus 300 Demo Games played by each of generators (c) and (J).
 - **Demo Games account for about 80% of the cost.** If spend runs over, cut the number of Demo Games first. The second option is to have (c) and (J) share one demo KB, so only one generator plays Demo Games. The third is to keep reasoning off and the prompt short.
 - **Jev costs very little**: $0.042 per million input tokens, about $0.011 per (J) game, and about $4 in total even under conservative assumptions.
 - **Avoid larger models.** Claude Sonnet 5.5 would cost about $150 before any margin.
@@ -101,6 +101,18 @@ All totals include Jev's ~$4.11.
 ### Does it fit ~$25?
 
 **Yes, with Haiku 5.5 and reasoning off**: $11.58 expected, about $23 in the pessimistic case. The other two cheap models fit only if every assumption holds, with no margin left.
+
+### Sensitivity to game length
+
+The 20-turn figure comes from #5. [#2](https://github.com/cgi-joe/linxicon_agent/issues/2) found that a game can run to **48 Placements**, and an unsolved game uses all of them. Cost grows almost linearly with turns:
+
+| Average turns per game | Haiku 5.5 total | ×2 margin |
+| --- | --- | --- |
+| 20 | $11.58 | $23.16 |
+| 30 | $17.19 | $34.38 |
+| 48 (every game hits the cap) | $27.28 | $54.55 |
+
+If the agents solve slowly, Haiku with about 300 Demo Games per generator goes over budget. Cap Demo Games at a lower Placement Budget, or play fewer of them; see knob 1. Daily Games alone cost at most $5.51 even at 48 turns.
 
 ### Knobs to turn if over budget, in order
 
