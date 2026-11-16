@@ -1,0 +1,30 @@
+{
+  "pair_noul": {
+    "type": "noul",
+    "instructions": "Are `word_a` and `word_b` strongly related in meaning? Count any sense of either word. Strongly related means one of: synonyms or near-synonyms; one is a kind of the other (dog/animal); one is a part or member of the other (wheel/car); they belong to the same specific topic (violin/orchestra); or they are a strong, common association that most people would name (salt/pepper, rain/umbrella).",
+    "criteria": {
+      "true": "A clear, direct relation of one of those kinds exists for some sense of each word.",
+      "false": "The words are unrelated, or only loosely or indirectly connected (needs an intermediate idea, shares only a very broad domain, or merely can appear in the same sentence)."
+    }
+  },
+  "pair_score": {
+    "type": "score",
+    "instructions": "How closely related in meaning are `word_a` and `word_b`, counting the closest sense of each word?",
+    "criteria": [
+      "Unrelated: no sensible connection between any senses.",
+      "Remote: a connection exists only through an intermediate idea or a very broad domain (sleep/ocean).",
+      "Loose: they plausibly co-occur in one setting but neither defines or evokes the other (lamp/carpet).",
+      "Associated: a common association most people would make, but not the same kind of thing (rain/umbrella, doctor/hospital).",
+      "Close: one is a kind, part, or member of the other, or they share a specific topic (dog/animal, wheel/car, violin/cello).",
+      "Equivalent: synonyms or near-synonyms in some sense (big/large, begin/start)."
+    ]
+  },
+  "turn_batched": {
+    "type": "noul",
+    "instructions": "Is `candidates[{i}]` strongly related in meaning to `board_word`? Count any sense of either word. Strongly related means one of: synonyms or near-synonyms; one is a kind of the other (dog/animal); one is a part or member of the other (wheel/car); they belong to the same specific topic (violin/orchestra); or they are a strong, common association that most people would name (salt/pepper, rain/umbrella).",
+    "criteria": {
+      "true": "A clear, direct relation of one of those kinds exists for some sense of each word.",
+      "false": "The words are unrelated, or only loosely or indirectly connected (needs an intermediate idea, shares only a very broad domain, or merely can appear in the same sentence)."
+    }
+  }
+}

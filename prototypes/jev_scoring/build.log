@@ -1,0 +1,36 @@
+believe content 0 belief {'believe': 0.6, 'content': 0.6}
+believe content 1 opinion {'believe': 0.6, 'content': 0.6, 'belief': 1.0}
+believe content 2 view {'believe': 0.6, 'content': 0.6, 'belief': 0.6, 'opinion': 1.0}
+drive competitor 0 rival {'drive': 0.02, 'competitor': 1.0}
+drive competitor 1 compete {'drive': 0.1, 'competitor': 0.67, 'rival': 0.6}
+drive competitor 2 contest {'drive': 0.02, 'competitor': 0.51, 'rival': 0.42, 'compete': 0.64}
+electric physically 0 electricity {'electric': 0.77, 'physically': 0.02}
+electric physically 1 power {'electric': 0.6, 'physically': 0.04, 'electricity': 1.0}
+electric physically 2 energy {'electric': 0.44, 'physically': 0.14, 'electricity': 0.6, 'power': 0.6}
+example used 0 instance {'example': 1.0, 'used': 0.25}
+example used 1 illustration {'example': 1.0, 'used': 0.03, 'instance': 1.0}
+example used 2 illustrate {'example': 0.6, 'used': 0.13, 'instance': 1.0, 'illustration': 0.64}
+fade potential 0 wither {'fade': 1.0, 'potential': 0.0}
+fade potential 1 shrivel {'fade': 0.62, 'potential': 0.0, 'wither': 1.0}
+fade potential 2 dwindle {'fade': 0.58, 'potential': 0.07, 'wither': 0.51, 'shrivel': 0.63}
+nose kind 0 sort {'nose': 0.02, 'kind': 1.0}
+nose kind 1 class {'nose': 0.03, 'kind': 0.6, 'sort': 1.0}
+nose kind 2 category {'nose': 0.02, 'kind': 0.6, 'sort': 0.6, 'class': 1.0}
+panel lake 0 board {'panel': 1.0, 'lake': 0.04}
+panel lake 1 pond {'panel': 0.01, 'lake': 0.66, 'board': 0.05}
+panel lake 2 river {'panel': 0.0, 'lake': 0.63, 'board': 0.05, 'pond': 0.51}
+peak tell 0 summit {'peak': 1.0, 'tell': 0.0}
+peak tell 1 mountain {'peak': 0.57, 'tell': 0.0, 'summit': 0.53}
+peak tell 2 say {'peak': 0.06, 'tell': 1.0, 'summit': 0.05, 'mountain': 0.02}
+salary those 0 wage {'salary': 1.0, 'those': 0.0}
+salary those 1 pay {'salary': 1.0, 'those': 0.05, 'wage': 1.0}
+salary those 2 earnings {'salary': 1.0, 'those': 0.03, 'wage': 1.0, 'pay': 1.0}
+shortly stress 0 soon {'shortly': 1.0, 'stress': 0.0}
+shortly stress 1 later {'shortly': 0.73, 'stress': 0.0, 'soon': 0.63}
+shortly stress 2 eventually {'shortly': 0.58, 'stress': 0.0, 'soon': 0.63, 'later': 0.6}
+strange react 0 unusual {'strange': 1.0, 'react': 0.15}
+strange react 1 weird {'strange': 0.9, 'react': 0.11, 'unusual': 0.65}
+strange react 2 respond {'strange': 0.02, 'react': 1.0, 'unusual': 0.08, 'weird': 0.01}
+user practical 0 pragmatic {'user': 0.0, 'practical': 1.0}
+user practical 1 realistic {'user': 0.01, 'practical': 0.6, 'pragmatic': 0.6}
+user practical 2 consumer {'user': 0.6, 'practical': 0.05, 'pragmatic': 0.04, 'realistic': 0.0}
