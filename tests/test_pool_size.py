@@ -43,8 +43,22 @@ def test_without_k_a_turn_has_no_k_field(tmp_path, calibration):
 def test_a_batch_of_the_wrong_size_is_unusable_and_regenerates(tmp_path, calibration):
     *_, turn = play_j(tmp_path, calibration, [{"candidates": [candidate(w) for w in POOL[:10]]},
                                               {"candidates": [candidate(w) for w in POOL]}], k=20)
-    assert turn["attempts"][0]["error"] == "Expected exactly 20 Candidates"
+    assert turn["attempts"][0]["error"] == "Expected at least 20 Candidates"
     assert turn["selected"] == "wordat"
+
+
+def test_an_overlong_batch_keeps_its_first_k_candidates(tmp_path, calibration):
+    extra = [candidate(w) for w in ("spare", "extra", "more")]
+    *_, turn = play_j(tmp_path, calibration, [{"candidates": [candidate(w) for w in POOL] + extra}], k=20)
+    assert turn["attempts"][0]["error"] is None
+    assert [c["word"] for c in turn["candidates"]] == POOL
+
+
+def test_an_opt_in_k_raises_max_tokens_and_the_default_keeps_2048(tmp_path, calibration):
+    _, model, *_ = play_j(tmp_path, calibration, [{"candidates": [candidate(w) for w in POOL * 4]}], k=80)
+    assert model.requests[0]["max_tokens"] == 3200
+    _, model, *_ = play_j(tmp_path, calibration, [{"candidates": [candidate(w) for w in POOL[10:]]}])
+    assert model.requests[0]["max_tokens"] == 2048
 
 
 @pytest.mark.parametrize("generator, k", [("a", 5), ("J", 1), ("J", 0)])

@@ -54,7 +54,7 @@ class OpenRouterClient:
         self.http.close()
 
     def complete(self, messages: list[dict[str, str]], schema: dict[str, Any], *,
-                 name: str = "candidates") -> Completion:
+                 name: str = "candidates", max_tokens: int = 2048) -> Completion:
         """Sampling is the model's default: no Haiku 5.5 endpoint accepts `temperature`.
         Reasoning is off unless the client names an effort: Sonnet 5.5's endpoints refuse to turn it off."""
         if self.before_call:
@@ -62,7 +62,7 @@ class OpenRouterClient:
         started = perf_counter()
         payload = {
             "model": self.model, "messages": messages,
-            "max_tokens": 2048,
+            "max_tokens": max_tokens,
             "reasoning": {"effort": self.reasoning_effort} if self.reasoning_effort else {"enabled": False},
             "provider": {"require_parameters": True},
             "response_format": {"type": "json_schema", "json_schema": {

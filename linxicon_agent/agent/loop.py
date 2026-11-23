@@ -39,14 +39,18 @@ def _retry(state: dict[str, Any], generator: str, problem: str, listed: list[dic
 
 
 def _parse(content: str, generator: str, k: int = K) -> dict[str, Any]:
+    """An opt-in `k` takes a batch of at least k and keeps the first k: Haiku overshoots a long list
+    (asked for 80, it returns 81 to 90), and the provider doesn't enforce the schema's item counts."""
     output = json.loads(content)
     keys = {"candidates", "pick"} if generator == "b" else {"candidates"}
     if not isinstance(output, dict) or set(output) != keys:
         raise ValueError("Expected an object with " + ", ".join(sorted(keys)))
     candidates = output["candidates"]
     count = 1 if generator == "a" else k
+    if isinstance(candidates, list) and k != K and len(candidates) > k:
+        candidates = output["candidates"] = candidates[:k]
     if not isinstance(candidates, list) or len(candidates) != count:
-        raise ValueError(f"Expected exactly {count} Candidates")
+        raise ValueError(f"Expected {'at least' if k != K else 'exactly'} {count} Candidates")
     fields = {"word", "intended_links"} | ({"p_start", "p_target"} if generator == "c" else set())
     for candidate in candidates:
         if (not isinstance(candidate, dict) or set(candidate) != fields
@@ -190,7 +194,9 @@ class Agent:
         try:
             for batch in range(MAX_BATCHES):
                 try:
-                    completion = self.client.complete(prompt, output_schema(self.generator, self.k))
+                    completion = self.client.complete(prompt, output_schema(self.generator, self.k),
+                                                      **({"max_tokens": max(2048, 40 * self.k)}
+                                                         if self.k != K else {}))
                 except OpenRouterError as exc:
                     if exc.usage is not None:
                         calls.append(exc.usage)
