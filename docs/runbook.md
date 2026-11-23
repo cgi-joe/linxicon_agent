@@ -260,6 +260,21 @@ uv run run-trial --player trials/J-tau02.toml --allow-daily --purpose "reproduce
 - `--allow-daily` plays today's Daily (instead of `--games`) on the trial's own fresh cookie, **only after every Roster Player in `config/roster.toml` has finished it and `--human-done` has been set**; otherwise it is refused.
 - `--audit-eval` lets a trial play Practice-eval pairs (`--games practice-eval:i..j` or `set:practice-eval [--repeat K]`), on the Set's own cookies, but **only once the Practice-eval Set is closed** (`runs/practice-eval/closed`, written by `run-eval`). Before that it is refused, and with `--audit-eval` any other `--games` is refused.
 
+### Pool-size probe (`pool-probe`)
+
+How stable is (J)'s pick as the pool size `k` (Candidates per batch, a Player setting, default 10) grows? The probe plays single (J) turns on frozen Boards and places nothing.
+
+```bash
+uv run pool-probe --dry-run                          # list the states, estimate the spend; no calls
+uv run pool-probe --reps 6                           # k = 10, 20, 40, 80 on 20 openings + 8 mid-Game Boards
+uv run pool-probe --analyze runs/trials/pool-probe/<UTC timestamp> [--oracle]
+```
+
+- **States:** Boards from Practice-train (J) Traces, never Practice-eval: openings (Placement 0) of Games spread over the Set, and mid-Game Boards (half the Game's Placements) with at most 12 Side words.
+- Every turn is a fresh KB-off (J) Agent: `Agent.choose`, regeneration included. Each k writes `k<k>.jsonl`, a `probe` line (state, rep) before each turn. Reps are the outer loop, so a run stopped by the cap stays balanced across k.
+- **Spend** is trial spend, under `trial_cap_usd`, on the ledger as `pool-probe-k<k>`. A run whose estimate is over what the cap has left is refused before any call.
+- `--analyze` writes `summary-{opening,mid,all}.csv`: modal-pick share, distinct picks per state, pool overlap between reps (Jaccard), distinct Candidates across reps and the share the last rep added (saturation), regeneration rate, mean V, and cost. `--oracle` adds `oracle.csv`: each pick's real Links on linxicon.com (any Side word, both Sides, both Anchor words) against Jev's P_S·P_T. It makes no OpenRouter calls.
+
 ## Reading the ledger
 
 `runs/ledger.jsonl` has one line per OpenRouter call (LLM or Jev), from every command: `at`, `run`, `player`, tokens, `cost_usd`, `request_id`, and `trial: true` on trial and audit lines.

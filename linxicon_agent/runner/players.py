@@ -1,7 +1,8 @@
 """An agent Player's settings → its Agent, shared by run-daily and run-trial.
 
 A Player's settings are a TOML table: `generator` (a, b, c or J), optional
-`lam` and `tau` (V's λ and τ, for (c) and (J)), optional `model` (an OpenRouter
+`lam` and `tau` (V's λ and τ, for (c) and (J)), optional `k` (Candidates per
+batch for (b), (c) and (J); default 10), optional `model` (an OpenRouter
 model id in place of the config's) and `reasoning_effort` (low, medium or high;
 without it reasoning is off), an optional `nudge` (a tip its prompt shows on
 Stuck turns, see `prompts.NUDGES`), optional `lessons_writer` and
@@ -24,7 +25,7 @@ import httpx
 
 from linxicon_agent.agent.loop import Agent
 from linxicon_agent.agent.openrouter import OpenRouterClient
-from linxicon_agent.agent.prompts import NUDGES
+from linxicon_agent.agent.prompts import K, NUDGES
 from linxicon_agent.agent.value import LAMBDA, TAU
 from linxicon_agent.jev.calibration import CalibrationMap
 from linxicon_agent.jev.client import JevClient
@@ -32,10 +33,11 @@ from linxicon_agent.jev.fit import map_path
 from linxicon_agent.kb.store import KnowledgeBase
 from linxicon_agent.runner.spend import SpendGuard
 
-SETTINGS = {"generator", "lam", "tau", "kb", "model", "reasoning_effort", "nudge", "lessons_writer",
+SETTINGS = {"generator", "lam", "tau", "k", "kb", "model", "reasoning_effort", "nudge", "lessons_writer",
             "lessons_writer_effort"}
 LESSONS_SETTINGS = ("lessons_writer", "lessons_writer_effort")  # trial-only: the Roster has no Lessons
 REASONING_EFFORTS = ("low", "medium", "high")
+MAX_K = 100
 PRACTICE_KB = ("practice-frozen", "practice-daily")  # start from Warm-up Checkpoint 25 (see run_train)
 PRACTICE_CHECKPOINT = 25
 
@@ -51,6 +53,11 @@ def check(settings: Mapping[str, Any]) -> None:
         raise ValueError(f"unknown Player settings: {', '.join(sorted(unknown))}")
     if settings.get("generator") not in ("a", "b", "c", "J"):
         raise ValueError(f"generator must be a, b, c or J, not {settings.get('generator')!r}")
+    if "k" in settings:
+        if settings["generator"] == "a":
+            raise ValueError("k is for generators b, c and J; (a) always proposes 1 Candidate")
+        if type(settings["k"]) is not int or not 2 <= settings["k"] <= MAX_K:
+            raise ValueError(f"k must be an integer from 2 to {MAX_K}, not {settings['k']!r}")
     if "model" in settings and not (isinstance(settings["model"], str) and settings["model"]):
         raise ValueError(f"model must be an OpenRouter model id, not {settings['model']!r}")
     if "reasoning_effort" in settings and settings["reasoning_effort"] not in REASONING_EFFORTS:
@@ -141,4 +148,5 @@ def agent(settings: Mapping[str, Any], *, model: str, guard: SpendGuard, tags: M
             jev = stack.enter_context(JevClient(transport=jev_transport, **hooks))
             calibration = CalibrationMap.load(map_path())
         yield Agent(llm, generator=settings["generator"], kb=kb, jev=jev, calibration=calibration,
-                    lam=settings.get("lam", LAMBDA), tau=settings.get("tau", TAU), nudge=settings.get("nudge"))
+                    lam=settings.get("lam", LAMBDA), tau=settings.get("tau", TAU), nudge=settings.get("nudge"),
+                    k=settings.get("k", K))
