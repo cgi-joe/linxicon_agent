@@ -20,6 +20,9 @@ toward the other. Return only the requested JSON, without reasoning."""
 
 # Nudges: a Player's opt-in `nudge` setting adds its tip to the Board state on Stuck turns only.
 # A tip states general word knowledge any human player has, never anything learned from the Oracle.
+# Pool size: Candidates per batch for (b), (c) and (J); a Player's opt-in `k` setting changes it.
+K = 10
+
 NUDGES = {"generic-verbs": "Everyday verbs with many meanings (like set or take) can Link to many words; "
                            "consider some."}
 
@@ -59,8 +62,8 @@ def ranked_anchors(obs: Observation, state: dict[str, Any]) -> list[dict[str, An
     return sorted(pairs, key=lambda pair: -(pair["score"] if pair["score"] is not None else -1))
 
 
-def output_schema(generator: str) -> dict[str, Any]:
-    count = 1 if generator == "a" else 10
+def output_schema(generator: str, k: int = K) -> dict[str, Any]:
+    count = 1 if generator == "a" else k
     properties: dict[str, Any] = {"candidates": {
         "type": "array", "minItems": count, "maxItems": count,
         "items": {"type": "object", "additionalProperties": False,
@@ -80,13 +83,14 @@ def output_schema(generator: str) -> dict[str, Any]:
             "properties": properties, "required": list(properties)}
 
 
-def messages(state: dict[str, Any], generator: str, lessons: str = "") -> list[dict[str, str]]:
-    """`lessons`: a Lessons block (`kb.lessons.render`) that follows the rules card; empty for none."""
+def messages(state: dict[str, Any], generator: str, lessons: str = "", k: int = K) -> list[dict[str, str]]:
+    """`lessons`: a Lessons block (`kb.lessons.render`) that follows the rules card; empty for none.
+    `k`: Candidates per batch for (b), (c) and (J)."""
     instruction = {"a": "Propose 1 Candidate.",
-                   "b": "Propose 10 Candidates and choose one by putting its word in pick.",
-                   "c": "Propose 10 Candidates. For each, give p_start and p_target: the probability that it Links "
+                   "b": f"Propose {k} Candidates and choose one by putting its word in pick.",
+                   "c": f"Propose {k} Candidates. For each, give p_start and p_target: the probability that it Links "
                          "to at least one Start Side word, and to at least one Target Side word.",
-                   "J": "Propose 10 Candidates."}[generator]
+                   "J": f"Propose {k} Candidates."}[generator]
     return [{"role": "system", "content": RULES + (f"\n\n{lessons}" if lessons else "")},
             {"role": "user", "content": json.dumps(state) + "\n" + instruction
              + " Include intended_links (Board words) for every Candidate."}]

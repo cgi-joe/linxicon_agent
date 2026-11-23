@@ -125,7 +125,8 @@ Runner commands belong to their subsequent slices.
 
 ## Generators (c) and (J)
 
-Both propose ten Candidates and place the one with the highest value
+Both propose ten Candidates (a trial Player's `k` setting changes the count, see `runner/players.py`;
+(b) takes it too) and place the one with the highest value
 V = P_S·P_T + λ(P_S·m_T + P_T·m_S), with λ = 0.5 and τ = 0.25 by default
 (`Agent(..., lam=, tau=)`). They differ only in where the probabilities come from.
 
