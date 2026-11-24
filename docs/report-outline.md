@@ -120,6 +120,7 @@ These are Trial Agents, outside the Roster. Each is one run per arm unless noted
 | Local scorer (N) (PR #62), model-2x2, 2 runs, $0.14 | Does Haiku do better with the local scorer in place of Jev? | Yes, the first significant single intervention: 7.48 Placements against haiku-J's 13.05 (−5.6, CI −11.0 to −0.2, p = 0.037). That ties sonnet-b (8.30, p = 0.84) at a twelfth of Sonnet's cost. Unlinked Placements fall from 27 to 5 (run 1) | `docs/local-scorer.md` § Results |
 | Planner (P) (PR #62), model-2x2, no LLM, $0 | How far does a plain search over the local scorer get? | 20/20 won, mean 2.35 Placements (−10.7 against haiku-J, p < 0.001). A ceiling, not a rung | `docs/local-scorer.md` § Results |
 | Shortlist N-list (PR #64), model-2x2, 2 runs, $0.04 | Does the LLM add anything when the tool also suggests words? | It halves (N)'s Placements (3.43, −4.1, p = 0.003) and roughly ties (P) (+1.1, p = 0.13). 135 of 137 placed words came from the shortlist: the LLM passes the tool's answers through | `docs/local-scorer.md` § Shortlist trial |
+| Sense probe, offline, Daily #1016 only, $0.02 | Can a prompt get Haiku to propose, or Jev to rate highly, the rare-sense bridge "check" (bind → analyze), which (P) and (N-list) placed? | No. 0 of 80 Haiku samples proposed it, under 4 prompts (senses first, categories, substitutes). The only Jev question that lifts bind–check above 0.5 (per-sense max) lifts the non-Links more, and AUC falls from 0.90 to 0.84. One pair: an illustration | `docs/sense-probe.md` |
 
 **Framing** (from the #27 comments): Jev is a cheap way to make a weak generator a little better, and a stronger generator does much more at several times the cost. Prompt-only interventions don't help Haiku: it ignores the Nudge, and its own Lessons hurt it. The local scorer changes the picture: once the agent has the game's own scoring sources, a cheap model beats Sonnet, and Linxicon becomes mostly a search problem. A better verifier helps (N), better word proposals help more (N-list), and the planner (P) shows the LLM adds nothing on top of the search.
 
@@ -132,6 +133,7 @@ These are Trial Agents, outside the Roster. Each is one run per arm unless noted
   - (a) repeats Board words (Pilot draft).
   - The first-names loop: susie, susan, suzy, ..., with 12 Refused (seen-pair trial, pair 11).
   - The agents never try generic verbs (Oracle probe).
+  - Rare-sense bridges: on Daily #1016, "check" Links bind and analyze through WordNet senses (bind as a hindrance), and no prompt gets Haiku to propose it (`docs/sense-probe.md`). c-practice-daily proposed it 4 times, rated it unlikely and took 43 Placements.
 
 ## 7. Conclusion and limitations
 
